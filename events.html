@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Events | गुरुजी की पाठशाला</title>
+<meta name="description" content="सत्संग, अन्नक्षेत्र, फिजियोथेरेपी शिविर व विशेष कैंप — पाठशाला के आयोजन।" />
+<link rel="icon" href="assets/om-logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="root"></div>
+
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+
+const CURRENT_PAGE = "events.html";
+
+const NAV_ITEMS = [
+  { href: "index.html", label: "Home" },
+  { href: "about.html", label: "About Us" },
+  { href: "investors.html", label: "Investors" },
+  { href: "achievements.html", label: "Achievements" },
+  { href: "events.html", label: "Events" },
+  { href: "contact.html", label: "Contact Us" },
+];
+
+const FlameIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none">
+    <path d="M12 2c1 3-3 4.5-3 8a3 3 0 0 0 6 0c0-1.2-.6-2-1.2-2.8.9.2 3.2 1.7 3.2 5.3a5 5 0 0 1-10 0C7 8 10.5 5.5 12 2Z"
+      fill="url(#fg)" />
+    <defs>
+      <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#f3cd76" />
+        <stop offset="100%" stopColor="#ff7a29" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
+function Reveal({ as: Tag = "div", className = "", children, ...rest }) {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setInView(true)),
+      { threshold: 0.15 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <Tag ref={ref} className={`reveal ${inView ? "in" : ""} ${className}`} {...rest}>
+      {children}
+    </Tag>
+  );
+}
+
+function PageHero({ eyebrow, title, desc, crumb }) {
+  return (
+    <section className="page-hero">
+      <div className="container section-head">
+        <div className="breadcrumb">
+          <a href="index.html">Home</a><span>/</span><span>{crumb}</span>
+        </div>
+        <p className="eyebrow">{eyebrow}</p>
+        <h1 className="section-heading">{title}</h1>
+        <p className="section-lede">{desc}</p>
+      </div>
+    </section>
+  );
+}
+
+function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 30);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <nav className={`navbar ${scrolled ? "scrolled" : ""}`}>
+      <div className="navbar-inner">
+        <a className="brand" href="index.html">
+          <img src="assets/logo.png" alt="गुरुजी की पाठशाला लोगो" />
+          <span>
+            गुरुजी की पाठशाला
+            <span>Guru Ji Ki Pathshala</span>
+          </span>
+        </a>
+
+        <ul className="nav-links">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} className={CURRENT_PAGE === item.href ? "active" : ""}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <a className="nav-cta" href="donate.html">सेवा में सहयोग करें</a>
+
+        <button
+          className={`nav-toggle ${open ? "open" : ""}`}
+          aria-label="मेन्यू खोलें"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <div className={`mobile-panel ${open ? "open" : ""}`}>
+        {NAV_ITEMS.map((item) => (
+          <a key={item.href} href={item.href} className={CURRENT_PAGE === item.href ? "active" : ""}>
+            {item.label}
+          </a>
+        ))}
+        <a className="nav-cta" href="donate.html">सेवा में सहयोग करें</a>
+      </div>
+    </nav>
+  );
+}
+
+function Footer() {
+  return (
+    <footer>
+      <div className="container">
+        <div className="footer-top">
+          <div className="footer-brand">
+            <img src="assets/logo.png" alt="लोगो" />
+            <div>
+              <h4>गुरुजी की पाठशाला</h4>
+              <p>पंडित विकास पाहसौरिया सांस्कृतिक एवं आध्यात्मिक पाठशाला</p>
+            </div>
+          </div>
+
+          <div className="footer-links">
+            <div className="footer-col">
+              <h5>Explore</h5>
+              <ul>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="achievements.html">Achievements</a></li>
+                <li><a href="events.html">Events</a></li>
+              </ul>
+            </div>
+            <div className="footer-col">
+              <h5>Connect</h5>
+              <ul>
+                <li><a href="investors.html">Investors</a></li>
+                <li><a href="donate.html">Donate (Bank Details)</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+                <li><a href="https://www.facebook.com/share/1DTHMop6hE/" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+                <li><a href="https://www.youtube.com/@GURUJIKIPATHSALA" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <p>© 2023–2026 Guru Ji Ki Pathshala. All rights reserved.</p>
+          <div className="social-row">
+            <a href="https://www.facebook.com/share/1DTHMop6hE/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+            <a href="https://www.youtube.com/@GURUJIKIPATHSALA" target="_blank" rel="noopener noreferrer" aria-label="YouTube">▶</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+
+function EventsPage() {
+  const [tab, setTab] = useState("recurring");
+
+  const recurring = [
+    { img: "assets/satsang.png", freq: "हर पूर्णिमासी", h: "सत्संग सेवा", p: "आध्यात्मिक चर्चा, विचार-विमर्श एवं सांस्कृतिक कार्यक्रम।" },
+    { img: "assets/annakshetra.png", freq: "प्रतिदिन · 6 जन 2023 से", h: "अन्नक्षेत्र भंडारा", p: "प्रतिदिन निःशुल्क भोजन सेवा — दैनिक भंडारा।" },
+    { img: "assets/physiotherapy.png", freq: "हर रविवार · 1 जन 2026 से", h: "फिजियोथेरेपी शिविर", p: "निःशुल्क थेरेपी, उचित मशीनों व डॉक्टरों की व्यवस्था के साथ।" },
+    { img: "assets/social-activities.png", freq: "समय-समय पर", h: "सांगीतिक सत्संग", p: "सकारात्मकता फैलाने व आत्मा को जोड़ने वाले संगीत कार्यक्रम।" },
+  ];
+
+  const camps = [
+    { img: "assets/achievements.png", freq: "विशेष आयोजन", h: "ऑर्गेनिक खेती शिविर (×5)", p: "किसानों व युवाओं को प्राकृतिक खेती हेतु जागरूक करने वाले 4-दिवसीय कैंप।" },
+    { img: "assets/social-activities.png", freq: "उमरावत", h: "रक्तदान शिविर", p: "जीवन बचाने हेतु आयोजित सफल रक्तदान कैंप।" },
+    { img: "assets/social-activities.png", freq: "सामाजिक सेवा", h: "कन्यादान सेवा", p: "गरीब कन्याओं के विवाह में सहयोग।" },
+    { img: "assets/targets.png", freq: "पर्यावरण सेवा", h: "प्लास्टिक-मुक्त जागरूकता", p: "समाज को प्लास्टिक के दुष्प्रभावों के प्रति जागरूक करने का अभियान।" },
+  ];
+
+  const list = tab === "recurring" ? recurring : camps;
+
+  return (
+    <React.Fragment>
+      <PageHero
+        eyebrow="What's Happening"
+        title="आयोजन"
+        desc="नियमित सेवाएं एवं विशेष शिविर — दोनों ही पाठशाला की सेवा-यात्रा का हिस्सा हैं।"
+        crumb="Events"
+      />
+      <section>
+        <div className="container">
+          <div className="event-tabs">
+            <button className={`event-tab ${tab === "recurring" ? "active" : ""}`} onClick={() => setTab("recurring")}>
+              नियमित सेवाएं
+            </button>
+            <button className={`event-tab ${tab === "camps" ? "active" : ""}`} onClick={() => setTab("camps")}>
+              विशेष शिविर
+            </button>
+          </div>
+
+          <Reveal className="event-grid" key={tab}>
+            {list.map((ev) => (
+              <div className="panel event-card" key={ev.h}>
+                <div className="event-img" style={{ backgroundImage: `url(${ev.img})` }}>
+                  <span className="event-freq">{ev.freq}</span>
+                </div>
+                <div className="event-body">
+                  <h4>{ev.h}</h4>
+                  <p>{ev.p}</p>
+                </div>
+              </div>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+    </React.Fragment>
+  );
+}
+
+function App() {
+  return (
+    <React.Fragment>
+      <Navbar />
+      <EventsPage />
+      <Footer />
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

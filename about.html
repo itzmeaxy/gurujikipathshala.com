@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>About Us | गुरुजी की पाठशाला</title>
+<meta name="description" content="पंडित विकास पाहसौरिया सांस्कृतिक एवं आध्यात्मिक पाठशाला की जानकारी, शाखाएं और मिशन।" />
+<link rel="icon" href="assets/om-logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="root"></div>
+
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+
+const CURRENT_PAGE = "about.html";
+
+const NAV_ITEMS = [
+  { href: "index.html", label: "Home" },
+  { href: "about.html", label: "About Us" },
+  { href: "investors.html", label: "Investors" },
+  { href: "achievements.html", label: "Achievements" },
+  { href: "events.html", label: "Events" },
+  { href: "contact.html", label: "Contact Us" },
+];
+
+const FlameIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none">
+    <path d="M12 2c1 3-3 4.5-3 8a3 3 0 0 0 6 0c0-1.2-.6-2-1.2-2.8.9.2 3.2 1.7 3.2 5.3a5 5 0 0 1-10 0C7 8 10.5 5.5 12 2Z"
+      fill="url(#fg)" />
+    <defs>
+      <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#f3cd76" />
+        <stop offset="100%" stopColor="#ff7a29" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
+function Reveal({ as: Tag = "div", className = "", children, ...rest }) {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setInView(true)),
+      { threshold: 0.15 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <Tag ref={ref} className={`reveal ${inView ? "in" : ""} ${className}`} {...rest}>
+      {children}
+    </Tag>
+  );
+}
+
+function PageHero({ eyebrow, title, desc, crumb }) {
+  return (
+    <section className="page-hero">
+      <div className="container section-head">
+        <div className="breadcrumb">
+          <a href="index.html">Home</a><span>/</span><span>{crumb}</span>
+        </div>
+        <p className="eyebrow">{eyebrow}</p>
+        <h1 className="section-heading">{title}</h1>
+        <p className="section-lede">{desc}</p>
+      </div>
+    </section>
+  );
+}
+
+function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 30);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <nav className={`navbar ${scrolled ? "scrolled" : ""}`}>
+      <div className="navbar-inner">
+        <a className="brand" href="index.html">
+          <img src="assets/logo.png" alt="गुरुजी की पाठशाला लोगो" />
+          <span>
+            गुरुजी की पाठशाला
+            <span>Guru Ji Ki Pathshala</span>
+          </span>
+        </a>
+
+        <ul className="nav-links">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} className={CURRENT_PAGE === item.href ? "active" : ""}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <a className="nav-cta" href="donate.html">सेवा में सहयोग करें</a>
+
+        <button
+          className={`nav-toggle ${open ? "open" : ""}`}
+          aria-label="मेन्यू खोलें"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <div className={`mobile-panel ${open ? "open" : ""}`}>
+        {NAV_ITEMS.map((item) => (
+          <a key={item.href} href={item.href} className={CURRENT_PAGE === item.href ? "active" : ""}>
+            {item.label}
+          </a>
+        ))}
+        <a className="nav-cta" href="donate.html">सेवा में सहयोग करें</a>
+      </div>
+    </nav>
+  );
+}
+
+function Footer() {
+  return (
+    <footer>
+      <div className="container">
+        <div className="footer-top">
+          <div className="footer-brand">
+            <img src="assets/logo.png" alt="लोगो" />
+            <div>
+              <h4>गुरुजी की पाठशाला</h4>
+              <p>पंडित विकास पाहसौरिया सांस्कृतिक एवं आध्यात्मिक पाठशाला</p>
+            </div>
+          </div>
+
+          <div className="footer-links">
+            <div className="footer-col">
+              <h5>Explore</h5>
+              <ul>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="achievements.html">Achievements</a></li>
+                <li><a href="events.html">Events</a></li>
+              </ul>
+            </div>
+            <div className="footer-col">
+              <h5>Connect</h5>
+              <ul>
+                <li><a href="investors.html">Investors</a></li>
+                <li><a href="donate.html">Donate (Bank Details)</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+                <li><a href="https://www.facebook.com/share/1DTHMop6hE/" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+                <li><a href="https://www.youtube.com/@GURUJIKIPATHSALA" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <p>© 2023–2026 Guru Ji Ki Pathshala. All rights reserved.</p>
+          <div className="social-row">
+            <a href="https://www.facebook.com/share/1DTHMop6hE/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+            <a href="https://www.youtube.com/@GURUJIKIPATHSALA" target="_blank" rel="noopener noreferrer" aria-label="YouTube">▶</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+
+function AboutPage() {
+  const values = [
+    { h: "हमारा मिशन", p: "समृद्ध सांस्कृतिक विरासत को संरक्षित करना, संस्कृत शिक्षा और आध्यात्मिक विकास को बढ़ावा देना।" },
+    { h: "हम मानते हैं", p: "शिक्षा में संस्कार — परंपरा को आधुनिकता व सेवा-भाव के साथ विनम्रता से जोड़ना।" },
+    { h: "हमारी दृष्टि", p: "संस्कृति, चरित्र और करुणा से युक्त एक प्रबुद्ध समाज का निर्माण।" },
+    { h: "हमारी प्रतिबद्धता", p: "भावी पीढ़ियों की भलाई हेतु निःस्वार्थ भाव से समर्पित निरंतर सेवा।" },
+  ];
+
+  return (
+    <React.Fragment>
+      <PageHero
+        eyebrow="About The Trust"
+        title="संस्था की जानकारी"
+        desc="पंडित विकास पाहसौरिया सांस्कृतिक एवं आध्यात्मिक पाठशाला — संस्कृति के संरक्षण, संस्कार-आधारित शिक्षा एवं समाज सेवा हेतु समर्पित एक पंजीकृत ट्रस्ट।"
+        crumb="About Us"
+      />
+      <section>
+        <div className="container">
+          <Reveal className="about-grid">
+            <div className="about-image">
+              <img src="assets/about-intro.png" alt="संस्था परिचय" />
+            </div>
+
+            <div className="panel trust-card">
+              <h3>📋 संस्था की जानकारी</h3>
+              <ul className="trust-list">
+                <li>ट्रस्ट रजिस्ट्रेशन नंबर <b>5891</b></li>
+                <li>पंजीकरण तिथि <b>11 सितंबर 2023</b></li>
+                <li>प्रबंधक <b>कमल</b></li>
+                <li>वर्तमान शाखाएं <b>02</b></li>
+              </ul>
+
+              <div className="branch-grid">
+                <div className="panel branch-card">
+                  <span className="tag">Branch 01</span>
+                  <h4>उमरावत (भिवानी)</h4>
+                  <p>स्थापना दिवस: 13 जुलाई 2022 — बुनियादी शिक्षा, संस्कृत अध्ययन एवं नैतिक मूल्यों हेतु समर्पित।</p>
+                </div>
+                <div className="panel branch-card">
+                  <span className="tag">Branch 02</span>
+                  <h4>श्यामनगर (कोसली)</h4>
+                  <p>स्थापना दिवस: 15 अक्टूबर 2023 — आध्यात्मिक जागरूकता, पारंपरिक मूल्यों एवं समग्र विकास को बढ़ावा।</p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal className="value-grid" style={{ marginTop: "26px" }}>
+            {values.map((v) => (
+              <div className="panel value-card" key={v.h}>
+                <div className="flame-bullet"><FlameIcon /></div>
+                <h5>{v.h}</h5>
+                <p>{v.p}</p>
+              </div>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+    </React.Fragment>
+  );
+}
+
+function App() {
+  return (
+    <React.Fragment>
+      <Navbar />
+      <AboutPage />
+      <Footer />
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
